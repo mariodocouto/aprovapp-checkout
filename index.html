@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AprovApp — IA que Verte Editais e Gera Questões para Concurseiros</title>
+  <meta name="description" content="Cole o PDF do edital. A IA organiza o conteúdo programático, gera questões inéditas, resumos e flashcards em segundos. Estudo estratégico para concurseiros e candidatos à OAB." />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aprovapp.vercel.app/" />
+  <meta property="og:title" content="AprovApp — Estudo Inteligente com IA para Concurseiros" />
+  <meta property="og:description" content="A única plataforma que verte seu edital automaticamente, gera questões inéditas e cria resumos com IA. Para concurseiros de alta performance." />
+  <meta property="og:image" content="https://aprovapp.vercel.app/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AprovApp — Estudo Inteligente com IA" />
+  <meta name="twitter:description" content="Cole o edital. A IA verte, gera questões e cria resumos. Você só estuda o que cai." />
+
+  <!-- Schema.org SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AprovApp",
+    "description": "Plataforma de estudo inteligente com IA para concurseiros. Verte editais automaticamente, gera questões inéditas, resumos e flashcards com Gemini 1.5 Pro.",
+    "applicationCategory": "EducationApplication",
+    "operatingSystem": "Web",
+    "url": "https://aprovapp.vercel.app",
+    "offers": [
+      { "@type": "Offer", "price": "0",      "priceCurrency": "BRL", "name": "Gratuito" },
+      { "@type": "Offer", "price": "19.90",  "priceCurrency": "BRL", "name": "Mensal"   },
+      { "@type": "Offer", "price": "159.90", "priceCurrency": "BRL", "name": "Anual"    }
+    ]
+  }
+  </script>
+
+  <!-- Inter — fonte oficial do AprovApp (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            inter: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#8b5cf6',
+              blue:   '#3b82f6',
+              dark:   '#0b0f1a',
+              slate:  '#0f172a',
+              indigo: '#1e1b4b',
+              card:   '#131929',
+            },
+          },
+          borderRadius: {
+            '4xl': '2rem',
+            '5xl': '2.5rem',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Base ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #0b0f1a; color: #f1f5f9; overflow-x: hidden; }
+
+    /* ── Brand gradients ─────────────────────────────────── */
+    .gradient-text {
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-bg   { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+    .gradient-bg-r { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+
+    /* ── Ambient glow radials (AprovApp aesthetic) ───────── */
+    .glow-purple { background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(139,92,246,.18) 0%, transparent 70%); }
+    .glow-blue   { background: radial-gradient(ellipse 60% 40% at 50% 100%, rgba(59,130,246,.15) 0%, transparent 70%); }
+
+    /* ── Animations ──────────────────────────────────────── */
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px)   rotate(0deg); }
+      50%       { transform: translateY(-20px) rotate(2deg); }
+    }
+    .animate-hero-float { animation: heroFloat 6s ease-in-out infinite; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .pulse-dot { animation: pulse 2s ease-in-out infinite; }
+
+    /* ── 3D card stack ───────────────────────────────────── */
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d      { transform-style: preserve-3d; }
+
+    .card-a {
+      width: 256px; height: 320px;
+      transform: rotateY(-15deg) rotateX(10deg);
+      transition: transform 0.1s ease-out;
+      border-radius: 2rem;
+      position: absolute; top: 0; left: 0;
+    }
+    .card-b {
+      width: 208px; height: 256px;
+      transform: translateZ(50px) rotateY(15deg) rotateX(-5deg);
+      border-radius: 2rem;
+      position: absolute; top: 2rem; right: -2rem;
+    }
+
+    /* ── Glassmorphism nav (dark) ────────────────────────── */
+    .glass-nav {
+      background: rgba(11, 15, 26, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* ── Scroll reveal ───────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── FAQ accordion ───────────────────────────────────── */
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .faq-answer.open { max-height: 600px; }
+    .faq-icon { transition: transform 0.3s ease; }
+    .faq-icon.rotated { transform: rotate(180deg); }
+
+    /* ── Button press ────────────────────────────────────── */
+    .btn-press { transition: transform 0.15s ease, opacity 0.15s ease; }
+    .btn-press:active { transform: scale(0.95); }
+
+    /* ── Cards de produto ────────────────────────────────── */
+    .feature-card {
+      background: #131929;
+      border: 1px solid rgba(139,92,246,.2);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .feature-card:hover {
+      border-color: rgba(139,92,246,.5);
+      box-shadow: 0 0 32px rgba(139,92,246,.12);
+    }
+
+    .pricing-popular { border: 2px solid #8b5cf6; }
+
+    /* ── Table row hover ─────────────────────────────────── */
+    .table-row:hover { background: rgba(139,92,246,.06); }
+
+    /* ── Subtle grid overlay (AprovApp background texture) ── */
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(139,92,246,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139,92,246,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+  </style>
+
+  <!-- ANALYTICS AQUI -->
+</head>
+
+<body class="bg-[#0b0f1a] text-slate-100 font-inter">
+
+  <!-- ================================================================== -->
+  <!-- HEADER                                                               -->
+  <!-- ================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-purple-500/10 h-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 flex-shrink-0">
+        <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <span class="font-black text-xl text-white tracking-tight">AprovApp</span>
+      </a>
+
+      <!-- Nav — desktop -->
+      <nav class="hidden md:flex items-center gap-8" aria-label="Menu principal">
+        <a href="#funcionalidades" class="text-sm text-slate-400 hover:text-purple-400 transition-colors focus-visible:outline-none focus-visible:underline">Funcionalidades</a>
+        <a href="#como-funciona"   class="text-sm text-slate-400 hover:text-purple-400 transition-colors focus-visible:outline-none focus-visible:underline">Como funciona</a>
+        <a href="#precos"          class="text-sm text-slate-400 hover:text-purple-400 transition-colors focus-visible:outline-none focus-visible:underline">Preços</a>
+        <a href="#arena"           class="text-sm text-slate-400 hover:text-purple-400 transition-colors focus-visible:outline-none focus-visible:underline">Arena</a>
+      </nav>
+
+      <!-- CTA + hamburger -->
+      <div class="flex items-center gap-3">
+        <a href="https://aprovapp.vercel.app" target="_blank" rel="noopener"
+           class="hidden sm:block gradient-bg text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-purple-500/30 hover:opacity-90 transition-all duration-300 btn-press">
+          Começar grátis
+        </a>
+        <button id="menuBtn" class="md:hidden p-2 text-slate-400 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-[#0f172a] border-t border-purple-500/10 px-4 py-6 space-y-4 shadow-xl" role="navigation" aria-label="Menu mobile">
+      <a href="#funcionalidades" class="block text-slate-300 hover:text-purple-400">Funcionalidades</a>
+      <a href="#como-funciona"   class="block text-slate-300 hover:text-purple-400">Como funciona</a>
+      <a href="#arena"           class="block text-slate-300 hover:text-purple-400">Arena</a>
+      <a href="#precos"          class="block text-slate-300 hover:text-purple-400">Preços</a>
+      <a href="https://aprovapp.vercel.app" target="_blank" rel="noopener"
+         class="block w-full text-center gradient-bg text-white font-bold py-3.5 rounded-3xl btn-press">
+        Começar grátis
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================================================================== -->
+    <!-- HERO                                                                 -->
+    <!-- ================================================================== -->
+    <section class="min-h-screen pt-20 flex items-center relative overflow-hidden bg-[#0b0f1a] grid-overlay">
+      <!-- Ambient glows -->
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-600/12 rounded-full blur-3xl"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 w-full">
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+          <!-- Left: copy -->
+          <div>
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-500/25 text-purple-300 text-sm font-medium px-4 py-2 rounded-full mb-8">
+              <span class="w-2 h-2 bg-purple-400 rounded-full pulse-dot" aria-hidden="true"></span>
+              IA com Gemini 1.5 Pro — tecnologia de ponta para concurseiros
+            </div>
+
+            <!-- h1 -->
+            <h1 class="font-black text-white tracking-tighter leading-[0.9] mb-6"
+                style="font-size: clamp(2.8rem, 6vw, 4.5rem);">
+              Cole o edital.<br/>
+              A IA monta<br/>
+              <span class="gradient-text">seu plano<br/>de aprovação.</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="text-lg sm:text-xl text-slate-400 leading-relaxed mb-10 max-w-xl">
+              O AprovApp lê qualquer edital em segundos, organiza o conteúdo programático por tópicos, gera questões inéditas e cria resumos e flashcards com IA. Para concurseiros que estudam com estratégia — e passam.
+            </p>
+
+            <!-- CTAs -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-12">
+              <a href="https://aprovapp.vercel.app" target="_blank" rel="noopener"
+                 class="gradient-bg text-white font-bold text-base px-8 py-4 rounded-3xl shadow-xl shadow-purple-500/30 hover:opacity-90 transition-all duration-300 btn-press text-center">
+                Começar a estudar grátis
+              </a>
+              <a href="#como-funciona"
+                 class="flex items-center justify-center gap-2 border border-purple-500/30 text-slate-300 font-medium text-base px-8 py-4 rounded-3xl hover:border-purple-500/60 hover:text-purple-300 transition-all duration-300 btn-press">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+                </svg>
+                Ver como funciona
+              </a>
+            </div>
+
+            <!-- Social proof badge -->
+            <div class="flex items-center gap-4">
+              <div class="flex -space-x-2" aria-hidden="true">
+                <div class="w-9 h-9 rounded-full bg-purple-600 border-2 border-[#0b0f1a] flex items-center justify-center text-white text-xs font-black">M</div>
+                <div class="w-9 h-9 rounded-full bg-blue-600   border-2 border-[#0b0f1a] flex items-center justify-center text-white text-xs font-black">R</div>
+                <div class="w-9 h-9 rounded-full bg-indigo-600 border-2 border-[#0b0f1a] flex items-center justify-center text-white text-xs font-black">J</div>
+                <div class="w-9 h-9 rounded-full bg-slate-700  border-2 border-[#0b0f1a] flex items-center justify-center text-white text-xs font-black">+</div>
+              </div>
+              <div>
+                <div class="font-semibold text-sm text-slate-200">{{NÚMERO_USUÁRIOS}}+ concurseiros ativos</div>
+                <div class="text-xs text-slate-500 flex items-center gap-1">
+                  <span class="text-amber-400" aria-label="5 estrelas">★★★★★</span>
+                  <span>{{AVALIAÇÃO}} de satisfação</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 3D card stack -->
+          <div class="hidden lg:flex items-center justify-center">
+            <div class="perspective-1000 relative w-80 h-96 preserve-3d" id="tiltContainer" aria-hidden="true">
+
+              <!-- Card A — roxo (base) -->
+              <div class="card-a bg-gradient-to-br from-purple-600 to-violet-800 p-6 shadow-2xl shadow-purple-900/60">
+                <div class="h-full flex flex-col justify-between">
+                  <div>
+                    <div class="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center mb-4">
+                      <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                      </svg>
+                    </div>
+                    <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-2">Analista de Editais</p>
+                    <h3 class="text-white font-black text-2xl leading-tight">Edital de 300 páginas verticalizado em 45 segundos</h3>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-white/60 text-xs">Progresso</span>
+                      <span class="text-white text-xs font-bold">84%</span>
+                    </div>
+                    <div class="bg-white/20 rounded-full h-1.5">
+                      <div class="bg-white rounded-full h-1.5" style="width:84%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card B — azul (flutuante, offset) -->
+              <div class="card-b bg-gradient-to-br from-blue-500 to-indigo-700 p-5 shadow-2xl shadow-blue-900/60 animate-hero-float">
+                <div class="h-full flex flex-col justify-between">
+                  <div>
+                    <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-3">
+                      <svg width="20" height="20" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                      </svg>
+                    </div>
+                    <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Questão inédita</p>
+                    <p class="text-white font-bold text-sm leading-snug">Gerada por IA sobre Direito Constitucional — Art. 5°</p>
+                  </div>
+                  <div class="bg-white/15 rounded-2xl px-3 py-2">
+                    <p class="text-white text-xs font-medium">✓ Gabarito com explicação completa</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Floating icons -->
+              <div class="absolute -top-8 -left-6 w-14 h-14 bg-purple-900/60 border border-purple-500/30 rounded-2xl flex items-center justify-center shadow-lg animate-hero-float" style="animation-delay:-2s;">
+                <span class="text-2xl" role="img" aria-label="alvo">🎯</span>
+              </div>
+              <div class="absolute -bottom-4 -left-8 w-12 h-12 bg-blue-900/60 border border-blue-500/30 rounded-xl flex items-center justify-center shadow-lg animate-hero-float" style="animation-delay:-4s;">
+                <span class="text-xl" role="img" aria-label="raio">⚡</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DOR                                                                  -->
+    <!-- ================================================================== -->
+    <section class="bg-[#0f172a] py-20 lg:py-28 border-y border-purple-500/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-14 reveal">
+          <p class="text-blue-400 font-semibold text-sm uppercase tracking-widest mb-4">Isso é pra você se...</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Você estuda, mas sente que<br/>está perdendo tempo no lugar errado.
+          </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
+
+          <div class="feature-card rounded-4xl p-7 reveal">
+            <div class="w-12 h-12 bg-red-500/10 rounded-2xl flex items-center justify-center mb-4">
+              <span class="text-2xl" role="img" aria-label="documento">📄</span>
+            </div>
+            <p class="text-slate-300 text-base leading-relaxed">
+              Você já perdeu semanas tentando <strong class="text-white">organizar um edital de 200 páginas</strong> sem saber qual matéria estudar primeiro.
+            </p>
+          </div>
+
+          <div class="feature-card rounded-4xl p-7 reveal" style="transition-delay:0.1s">
+            <div class="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-4">
+              <span class="text-2xl" role="img" aria-label="livros">📚</span>
+            </div>
+            <p class="text-slate-300 text-base leading-relaxed">
+              Você estudou matéria que <strong class="text-white">nunca caiu na prova</strong> — porque ninguém verticalizou o edital por você com precisão.
+            </p>
+          </div>
+
+          <div class="feature-card rounded-4xl p-7 reveal" style="transition-delay:0.2s">
+            <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-4">
+              <span class="text-2xl" role="img" aria-label="relógio">🕐</span>
+            </div>
+            <p class="text-slate-300 text-base leading-relaxed">
+              Você passa <strong class="text-white">mais tempo montando planilhas e ciclos de estudo</strong> do que estudando de verdade.
+            </p>
+          </div>
+
+          <div class="feature-card rounded-4xl p-7 reveal" style="transition-delay:0.3s">
+            <div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-4">
+              <span class="text-2xl" role="img" aria-label="interrogação">❓</span>
+            </div>
+            <p class="text-slate-300 text-base leading-relaxed">
+              Você chega na semana da prova <strong class="text-white">sem saber se está no ritmo certo</strong> — porque nunca teve um painel real de performance.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SOLUÇÃO                                                              -->
+    <!-- ================================================================== -->
+    <section class="py-20 lg:py-28 bg-[#0b0f1a]">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
+        <p class="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-4">A solução</p>
+        <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight mb-6">
+          O primeiro app que <span class="gradient-text">lê o edital por você.</span>
+        </h2>
+        <p class="text-lg text-slate-400 leading-relaxed">
+          O AprovApp é uma plataforma estratégica e tecnológica para concurseiros sérios. Nossa IA (Gemini 1.5 Pro) analisa o PDF do seu edital, quebra o conteúdo programático em tópicos granulares organizados hierarquicamente e, a partir daí, gera questões inéditas, resumos profundos e flashcards — sob demanda, para qualquer tópico, em segundos. Você para de perder tempo organizando. E começa a estudar o que importa, na ordem certa, com as ferramentas certas.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- COMO FUNCIONA                                                        -->
+    <!-- ================================================================== -->
+    <section id="como-funciona" class="py-20 lg:py-28 bg-[#0f172a] border-y border-purple-500/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center mb-16 reveal">
+          <p class="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-4">Como funciona</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Três passos. Um plano de aprovação.
+          </h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+
+          <div class="relative feature-card rounded-4xl p-8 reveal">
+            <span class="absolute top-8 right-8 font-black text-6xl text-white/5 select-none" aria-hidden="true">01</span>
+            <div class="w-14 h-14 gradient-bg rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/30">
+              <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3 relative">Carregue o edital</h3>
+            <p class="text-slate-400 leading-relaxed text-sm">Cole o PDF ou texto do edital da sua vaga. A IA identifica e organiza cada tópico do conteúdo programático em segundos — seja ele de 20 ou 400 páginas.</p>
+          </div>
+
+          <div class="relative feature-card rounded-4xl p-8 reveal" style="transition-delay:0.15s">
+            <span class="absolute top-8 right-8 font-black text-6xl text-white/5 select-none" aria-hidden="true">02</span>
+            <div class="w-14 h-14 gradient-bg rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/30">
+              <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3 relative">Estude com IA</h3>
+            <p class="text-slate-400 leading-relaxed text-sm">Gere questões inéditas, resumos profundos e flashcards para qualquer tópico. A plataforma acompanha sua evolução por matéria e agenda revisões estratégicas automaticamente.</p>
+          </div>
+
+          <div class="relative feature-card rounded-4xl p-8 reveal" style="transition-delay:0.3s">
+            <span class="absolute top-8 right-8 font-black text-6xl text-white/5 select-none" aria-hidden="true">03</span>
+            <div class="w-14 h-14 gradient-bg rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/30">
+              <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3 relative">Compita e avance</h3>
+            <p class="text-slate-400 leading-relaxed text-sm">Entre na Arena, dispute com outros concurseiros e suba no ranking global. Gamificação que transforma rotina em competição saudável — e rendimento real.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- FUNCIONALIDADES                                                      -->
+    <!-- ================================================================== -->
+    <section id="funcionalidades" class="bg-[#0b0f1a] py-20 lg:py-28 relative overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div class="absolute top-1/2 left-0 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl -translate-y-1/2"></div>
+        <div class="absolute top-1/2 right-0 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl -translate-y-1/2"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center mb-16 reveal">
+          <p class="text-blue-400 font-semibold text-sm uppercase tracking-widest mb-4">Funcionalidades</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Tudo que você precisa para passar.<br/>
+            <span class="gradient-text">Nada que te distrai.</span>
+          </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+          <!-- F1: Analista de Editais -->
+          <div class="sm:col-span-2 lg:col-span-1 feature-card rounded-4xl p-8 group reveal">
+            <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <span class="inline-block bg-purple-500/10 text-purple-400 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">Carro-chefe</span>
+            <h3 class="font-extrabold text-xl text-white mb-3">Você termina de ler o edital. A IA já organizou tudo em tópicos.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Pare de perder dias tentando entender o que cai. Nossa IA lê o PDF inteiro — centenas de páginas — e verte o conteúdo programático em tópicos hierárquicos e granulares, prontos para estudo imediato.</p>
+            <p class="text-slate-600 text-xs">Powered by Gemini 1.5 Pro · Verticalização automática de editais</p>
+          </div>
+
+          <!-- F2: Questões Inéditas -->
+          <div class="feature-card rounded-4xl p-8 group reveal" style="transition-delay:0.1s">
+            <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#3b82f6" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3">Treine com questões que a banca ainda não fez — sobre o seu conteúdo exato.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Questões de múltipla escolha geradas por IA para qualquer tópico do seu edital, com gabarito comentado e explicação aprofundada. Prática ilimitada, calibrada para o que vai cair.</p>
+            <p class="text-slate-600 text-xs">Gerador de questões inéditas · Gabarito explicado por IA</p>
+          </div>
+
+          <!-- F3: Resumos e Flashcards -->
+          <div class="feature-card rounded-4xl p-8 group reveal" style="transition-delay:0.2s">
+            <div class="w-14 h-14 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3">Resumo e flashcard em 10 segundos. Sem copiar texto de apostila.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Pediu resumo — tem. Pediu flashcard — tem. A IA gera conteúdo didático e profundo sob demanda para memorização ativa de qualquer assunto do seu edital.</p>
+            <p class="text-slate-600 text-xs">Resumos inteligentes · Flashcards adaptativos gerados por IA</p>
+          </div>
+
+          <!-- F4: Lei Seca -->
+          <div class="feature-card rounded-4xl p-8 group reveal" style="transition-delay:0.3s">
+            <div class="w-14 h-14 bg-cyan-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#22d3ee" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3">Não perca tempo com lei que não cai. Estude a legislação exata da sua vaga.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Módulo especializado para leitura e memorização de lei seca, calibrado para o conteúdo programático da sua prova específica — sem ruído, sem apostila desatualizada.</p>
+            <p class="text-slate-600 text-xs">Lei Seca · Módulo especializado de legislação</p>
+          </div>
+
+          <!-- F5: Painel de Performance -->
+          <div class="feature-card rounded-4xl p-8 group reveal" style="transition-delay:0.4s">
+            <div class="w-14 h-14 bg-green-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#22c55e" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6"  y1="20" x2="6"  y2="14"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3">Você sabe, por gráfico, exatamente em que matéria está fraco — antes da prova.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Painel de performance com estatísticas detalhadas de evolução por matéria e tópico. Revisões inteligentes agendadas automaticamente com base no seu ciclo de estudos.</p>
+            <p class="text-slate-600 text-xs">Painel de performance · Revisões inteligentes por ciclo</p>
+          </div>
+
+          <!-- F6: Arena e Ranking -->
+          <div id="arena" class="feature-card rounded-4xl p-8 group reveal" style="transition-delay:0.5s">
+            <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+              <svg width="28" height="28" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </div>
+            <h3 class="font-extrabold text-xl text-white mb-3">Estudar sozinho cansa. Competir te faz estudar mais — e mede seu nível real.</h3>
+            <p class="text-slate-400 text-sm leading-relaxed mb-4">Entre na Arena, dispute com outros concurseiros e suba no ranking global. Gamificação que transforma a rotina em competição saudável — e entrega rendimento concreto.</p>
+            <p class="text-slate-600 text-xs">Arena competitiva · Ranking global entre usuários</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TABELA COMPARATIVA                                                   -->
+    <!-- ================================================================== -->
+    <section class="py-20 lg:py-28 bg-[#0f172a] border-y border-purple-500/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center mb-14 reveal">
+          <p class="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-4">Por que AprovApp</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Não é mais um app de questões.<br/>
+            <span class="gradient-text">É uma vantagem competitiva.</span>
+          </h2>
+        </div>
+
+        <div class="overflow-x-auto reveal">
+          <table class="w-full bg-[#131929] border border-purple-500/15 rounded-4xl overflow-hidden" role="table">
+            <thead>
+              <tr class="bg-purple-500/5 border-b border-purple-500/15">
+                <th scope="col" class="text-left p-6 font-medium text-sm text-slate-500">Recurso</th>
+                <th scope="col" class="p-6 text-center">
+                  <span class="gradient-text font-black text-lg">AprovApp</span>
+                </th>
+                <th scope="col" class="p-6 text-center font-medium text-sm text-slate-500">PDF&nbsp;/&nbsp;Apostila</th>
+                <th scope="col" class="p-6 text-center font-medium text-sm text-slate-500">Outros&nbsp;apps</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-purple-500/10">
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Verticaliza edital automaticamente</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+              </tr>
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Gera questões inéditas por tópico</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+              </tr>
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Resumos e flashcards com IA</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-xs text-slate-500" aria-label="Parcial">Parcial</td>
+              </tr>
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Lei Seca integrada ao edital</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-xs text-slate-500" aria-label="Raramente">Raramente</td>
+              </tr>
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Arena e ranking competitivo</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-xs text-slate-500" aria-label="Raramente">Raramente</td>
+              </tr>
+              <tr class="table-row">
+                <td class="p-5 pl-6 font-medium text-sm text-slate-300">Funciona para qualquer edital</td>
+                <td class="p-5 text-center text-purple-400 text-xl font-bold" aria-label="Sim">✓</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+                <td class="p-5 text-center text-slate-700 text-xl" aria-label="Não">✕</td>
+              </tr>
+              <tr class="bg-purple-500/5">
+                <td class="p-5 pl-6 font-bold text-sm text-slate-200">Investimento mensal</td>
+                <td class="p-5 text-center">
+                  <span class="gradient-text font-black text-xl">R$19,90</span>
+                </td>
+                <td class="p-5 text-center text-sm text-slate-500">Variável</td>
+                <td class="p-5 text-center text-sm text-slate-500">R$49–197</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PREÇOS                                                               -->
+    <!-- ================================================================== -->
+    <section id="precos" class="py-20 lg:py-28 bg-[#0f172a] border-y border-purple-500/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="text-center mb-16 reveal">
+          <p class="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-4">Preços de lançamento</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Menos que um livro.<br/>
+            <span class="gradient-text">O custo de não passar é muito maior.</span>
+          </h2>
+          <p class="text-slate-500 mt-4 text-sm">Preço de lançamento — garantido apenas por tempo limitado.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 items-stretch">
+
+          <!-- Gratuito -->
+          <div class="feature-card rounded-4xl p-8 flex flex-col reveal">
+            <div class="flex-1">
+              <h3 class="font-black text-2xl text-white mb-1">Gratuito</h3>
+              <p class="text-slate-500 text-sm mb-6">Experimente sem compromisso</p>
+              <div class="mb-8">
+                <span class="font-black text-5xl text-white">R$0</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm text-slate-400">
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Análise de 1 edital</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Geração limitada de questões/dia</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Painel de performance básico</li>
+                <li class="flex items-start gap-2"><span class="text-slate-700 mt-0.5 flex-shrink-0">✕</span><span class="text-slate-600"> Resumos e flashcards ilimitados</span></li>
+                <li class="flex items-start gap-2"><span class="text-slate-700 mt-0.5 flex-shrink-0">✕</span><span class="text-slate-600"> Lei Seca completa</span></li>
+                <li class="flex items-start gap-2"><span class="text-slate-700 mt-0.5 flex-shrink-0">✕</span><span class="text-slate-600"> Arena e ranking</span></li>
+              </ul>
+            </div>
+            <a href="https://aprovapp.vercel.app" target="_blank" rel="noopener"
+               class="block w-full text-center border border-purple-500/30 text-slate-300 font-semibold py-3.5 rounded-3xl hover:border-purple-500/60 hover:text-purple-300 transition-all btn-press">
+              Começar grátis
+            </a>
+          </div>
+
+          <!-- Mensal — popular -->
+          <div class="pricing-popular bg-[#131929] rounded-4xl p-8 flex flex-col relative reveal shadow-xl shadow-purple-500/20" style="transition-delay:0.1s">
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 gradient-bg text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wide shadow-lg whitespace-nowrap">
+              Mais popular
+            </div>
+            <div class="flex-1">
+              <h3 class="font-black text-2xl text-white mb-1">Mensal</h3>
+              <p class="text-slate-500 text-sm mb-4">Flexibilidade total</p>
+              <div class="mb-1">
+                <span class="text-slate-600 line-through text-sm">{{PREÇO_MENSAL_ORIGINAL}}</span>
+              </div>
+              <div class="mb-8 flex items-end gap-1">
+                <span class="font-black text-5xl gradient-text">R$19,90</span>
+                <span class="text-slate-500 text-sm mb-1.5">/mês</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm text-slate-400">
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Editais ilimitados</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Questões inéditas ilimitadas</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Resumos e flashcards com IA</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Lei Seca completa</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Arena e ranking global</li>
+                <li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5 flex-shrink-0">✓</span> Painel de performance completo</li>
+              </ul>
+            </div>
+            <div>
+              <a href="https://pay.kirvano.com/9c2962af-a124-4f51-a1b4-552d937841b2" target="_blank" rel="noopener"
+                 class="block w-full text-center gradient-bg text-white font-bold py-4 rounded-3xl shadow-lg shadow-purple-500/30 hover:opacity-90 transition-all btn-press">
+                Assinar por R$19,90/mês
+              </a>
+              <p class="text-center text-xs text-slate-500 mt-3">Pix com liberação imediata · Cancele quando quiser</p>
+            </div>
+          </div>
+
+          <!-- Anual -->
+          <div class="feature-card rounded-4xl p-8 flex flex-col reveal" style="transition-delay:0.2s">
+            <div class="flex-1">
+              <h3 class="font-black text-2xl text-white mb-1">Anual</h3>
+              <p class="text-slate-500 text-sm mb-4">Melhor custo-benefício</p>
+              <div class="mb-1 flex items-center gap-2">
+                <span class="text-slate-600 line-through text-sm">R$360,00</span>
+                <span class="bg-purple-500/15 text-purple-400 text-xs font-bold px-2 py-0.5 rounded-full">-R$200,10</span>
+              </div>
+              <div class="mb-8 flex items-end gap-1">
+                <span class="font-black text-5xl text-white">R$159,90</span>
+                <span class="text-slate-500 text-sm mb-1.5">/ano</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm text-slate-400">
+                <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5 flex-shrink-0">✓</span> Tudo do plano Mensal</li>
+                <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5 flex-shrink-0">✓</span> Equivale a R$13,32/mês</li>
+                <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5 flex-shrink-0">✓</span> Prioridade em novos recursos</li>
+                <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5 flex-shrink-0">✓</span> Suporte prioritário</li>
+              </ul>
+            </div>
+            <div>
+              <a href="https://pay.kirvano.com/bc8e4b16-9ad3-4b72-b540-817a1cdfeb9c" target="_blank" rel="noopener"
+                 class="block w-full text-center gradient-bg-r text-white font-bold py-4 rounded-3xl shadow-lg shadow-blue-500/30 hover:opacity-90 transition-all btn-press">
+                Assinar por R$159,90/ano
+              </a>
+              <p class="text-center text-xs text-slate-500 mt-3">Pix ou cartão · Acesso imediato</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- FAQ                                                                  -->
+    <!-- ================================================================== -->
+    <section class="bg-[#0b0f1a] py-20 lg:py-28">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+
+        <div class="text-center mb-14 reveal">
+          <p class="text-purple-400 font-semibold text-sm uppercase tracking-widest mb-4">Perguntas frequentes</p>
+          <h2 class="font-black text-4xl sm:text-5xl text-white tracking-tighter leading-tight">
+            Dúvidas que aparecem<br/><span class="gradient-text">antes da primeira sessão.</span>
+          </h2>
+        </div>
+
+        <div class="space-y-3" role="list">
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Preciso pagar para testar?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">Não. O plano gratuito permite analisar 1 edital e gerar questões por dia, sem cartão de crédito. Você só assina se quiser acesso ilimitado a todas as funcionalidades.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Funciona para qualquer concurso?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">Sim. Com o edital em PDF ou texto, a IA consegue verticalizar o conteúdo programático e gerar questões e resumos para qualquer concurso — federal, estadual, municipal — incluindo OAB, carreiras policiais, tribunais e muito mais.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">A IA realmente cria questões novas, ou é banco de questões antigo?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">A IA gera questões completamente inéditas com Gemini 1.5 Pro, baseadas no conteúdo exato do seu edital. Não é reciclagem de banco antigo. Cada questão é criada sob demanda para o tópico que você está estudando, com gabarito e explicação aprofundada.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Posso cancelar quando quiser?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">Sim, sem burocracia. No plano mensal, cancele antes da próxima cobrança e não paga mais. No anual, você mantém o acesso até o fim do período contratado.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Tem app no celular?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">O AprovApp é uma aplicação web responsiva — funciona direto no navegador do seu celular, sem instalar nada. Um app nativo para iOS e Android está nos planos de desenvolvimento.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Em quanto tempo vejo resultado nos estudos?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">Na primeira sessão você já economiza horas de organização — o edital fica verticalizado em segundos. Em termos de desempenho, depende do seu ritmo. O que a plataforma garante é que você estuda o que importa, na ordem certa, sem perder tempo com o que não vai cair.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">O pagamento é seguro?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">Sim. Pagamentos processados pela Kirvano, plataforma certificada com criptografia. Aceitamos Pix (liberação imediata do acesso) e cartão de crédito.</p>
+            </div>
+          </div>
+
+          <div class="faq-item feature-card rounded-3xl overflow-hidden reveal" role="listitem">
+            <button class="faq-btn w-full flex items-center justify-between p-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 rounded-3xl" aria-expanded="false">
+              <span class="font-semibold text-slate-100 text-base pr-4">Para quais concursos o AprovApp já tem estrutura pré-configurada?</span>
+              <svg class="faq-icon w-5 h-5 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer px-6">
+              <p class="text-slate-400 pb-6 text-sm leading-relaxed">A plataforma já conta com estrutura para PC-SC (Perito e Agente), PC-RS, PM-MG, Polícia Penal SP e MG, TJ-SC e OAB. Para qualquer outro concurso, basta importar o edital — a IA organiza tudo do zero.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- CTA FINAL                                                            -->
+    <!-- ================================================================== -->
+    <section class="relative py-20 lg:py-32 overflow-hidden">
+      <!-- Gradient background -->
+      <div class="absolute inset-0 gradient-bg opacity-90" aria-hidden="true"></div>
+      <!-- Grid overlay -->
+      <div class="absolute inset-0 grid-overlay opacity-30" aria-hidden="true"></div>
+      <!-- Glow -->
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+      </div>
+
+      <div class="relative max-w-3xl mx-auto px-4 sm:px-6 text-center reveal">
+        <h2 class="font-black text-white tracking-tighter leading-[0.9] mb-6"
+            style="font-size: clamp(2.5rem, 6vw, 4.5rem);">
+          Seu edital não vai<br/>se verticalizar sozinho.
+        </h2>
+        <p class="text-white/75 text-lg leading-relaxed mb-10 max-w-xl mx-auto">
+          Enquanto você lê isso, outros candidatos já estão treinando com questões geradas por IA sobre o conteúdo exato da sua vaga. Entre agora — é grátis para começar.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="https://aprovapp.vercel.app" target="_blank" rel="noopener"
+             class="bg-white text-purple-700 font-black text-lg px-10 py-5 rounded-3xl shadow-2xl hover:bg-slate-50 transition-all duration-300 btn-press">
+            Começar agora, é grátis
+          </a>
+          <a href="#precos"
+             class="border-2 border-white/30 text-white font-medium text-base px-8 py-5 rounded-3xl hover:border-white/60 transition-all btn-press">
+            Ver os planos
+          </a>
+        </div>
+        <p class="text-white/40 text-sm mt-8">Sem cartão de crédito · Acesso imediato · Cancele quando quiser</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================== -->
+  <!-- FOOTER                                                               -->
+  <!-- ================================================================== -->
+  <footer class="bg-[#0b0f1a] border-t border-purple-500/10 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+        <!-- Marca -->
+        <div class="lg:col-span-2">
+          <a href="#" class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-md shadow-purple-500/30">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+            </div>
+            <span class="font-black text-xl text-white">AprovApp</span>
+          </a>
+          <p class="text-slate-500 text-sm leading-relaxed max-w-xs mb-6">Estudo inteligente com IA para concurseiros de alta performance. Verta editais, gere questões e passe mais rápido.</p>
+          <div class="flex gap-3">
+            <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full bg-slate-800 border border-purple-500/10 flex items-center justify-center text-slate-500 hover:text-purple-400 hover:border-purple-500/40 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" aria-label="LinkedIn" class="w-10 h-10 rounded-full bg-slate-800 border border-purple-500/10 flex items-center justify-center text-slate-500 hover:text-purple-400 hover:border-purple-500/40 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <a href="#" aria-label="Twitter / X" class="w-10 h-10 rounded-full bg-slate-800 border border-purple-500/10 flex items-center justify-center text-slate-500 hover:text-purple-400 hover:border-purple-500/40 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.259 5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Plataforma -->
+        <div>
+          <h4 class="font-bold text-white text-base mb-4">Plataforma</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#funcionalidades" class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Funcionalidades</a></li>
+            <li><a href="#como-funciona"   class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Como funciona</a></li>
+            <li><a href="#arena"           class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Arena e Ranking</a></li>
+            <li><a href="#precos"          class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Planos e preços</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h4 class="font-bold text-white text-base mb-4">Legal e contato</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Política de Privacidade</a></li>
+            <li><a href="#" class="text-slate-500 hover:text-purple-400 text-sm transition-colors">Termos de Uso</a></li>
+            <li><a href="mailto:{{EMAIL_CONTATO}}" class="text-slate-500 hover:text-purple-400 text-sm transition-colors">{{EMAIL_CONTATO}}</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="border-t border-purple-500/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-slate-600 text-sm">© 2025 AprovApp. Todos os direitos reservados.</p>
+        <p class="text-slate-700 text-xs">Powered by Gemini 1.5 Pro</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ================================================================== -->
+  <script>
+    // ── Mobile menu ─────────────────────────────────────────────────────
+    const menuBtn    = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    menuBtn?.addEventListener('click', () => {
+      const isOpen = !mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    mobileMenu?.querySelectorAll('a').forEach(link =>
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      })
+    );
+
+    // ── Smooth scroll ────────────────────────────────────────────────────
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // ── Scroll reveal ────────────────────────────────────────────────────
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ── 3D tilt on hero ──────────────────────────────────────────────────
+    const tiltContainer = document.getElementById('tiltContainer');
+    if (tiltContainer) {
+      let rafId;
+      tiltContainer.addEventListener('mousemove', e => {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          const rect    = tiltContainer.getBoundingClientRect();
+          const rotateY =  (e.clientX - rect.left - rect.width  / 2) / 20;
+          const rotateX = -(e.clientY - rect.top  - rect.height / 2) / 20;
+          tiltContainer.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+      });
+      tiltContainer.addEventListener('mouseleave', () => {
+        cancelAnimationFrame(rafId);
+        tiltContainer.style.transition = 'transform 0.6s ease';
+        tiltContainer.style.transform  = '';
+        setTimeout(() => (tiltContainer.style.transition = ''), 600);
+      });
+      tiltContainer.addEventListener('mouseenter', () => {
+        tiltContainer.style.transition = 'transform 0.1s ease';
+      });
+    }
+
+    // ── FAQ accordion ────────────────────────────────────────────────────
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item   = btn.closest('.faq-item');
+        const answer = item.querySelector('.faq-answer');
+        const icon   = btn.querySelector('.faq-icon');
+        const isOpen = answer.classList.contains('open');
+
+        document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+        document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotated'));
+        document.querySelectorAll('.faq-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+
+        if (!isOpen) {
+          answer.classList.add('open');
+          icon.classList.add('rotated');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
